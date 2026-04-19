@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust Destination Generator</title>
+    <style>
+        /* CSS Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* A clean, modern gradient background */
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .app-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        /* Toggle Buttons */
+        .toggle-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn {
+            background: #ecf0f1;
+            color: #95a5a6;
+        }
+
+        .mode-btn.active {
+            background: #2c3e50;
+            color: white;
+            box-shadow: 0 4px 10px rgba(44, 62, 80, 0.3);
+        }
+
+        /* Result Display Box */
+        .result-box {
+            background: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 15px;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .result-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: #2980b9;
+            margin: 0;
+        }
+
+        /* Main Action Button */
+        .generate-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .generate-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Navigation Link */
+        .nav-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #95a5a6;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            color: #34495e;
+            text-decoration: underline;
+        }
+
+        /* Animation class applied by JavaScript */
+        .spinning {
+            animation: shake 0.1s infinite;
+            opacity: 0.5;
+            color: #7f8c8d;
+        }
+
+        @keyframes shake {
+            0% { transform: translateY(-2px); }
+            50% { transform: translateY(2px); }
+            100% { transform: translateY(-2px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>Where to Next? ✈️</h1>
+        <p>Choose your travel scope and let fate decide.</p>
+        
+        <div class="toggle-container">
+            <button class="mode-btn active" id="btn-us" onclick="setMode('us')">US States</button>
+            <button class="mode-btn" id="btn-intl" onclick="setMode('intl')">Global</button>
+        </div>
+
+        <div class="result-box">
+            <p class="result-text" id="destination-display">Ready?</p>
+        </div>
+
+        <button class="generate-btn" onclick="generateDestination()">Spin the Globe!</button>
+
+        <a href="fromscratch.html" class="nav-link">← Back to Travel Journal</a>
+    </div>
+
+    <script>
+        // Data Arrays
+        const usStates = [
+            "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", 
+            "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", 
+            "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", 
+            "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", 
+            "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+        ];
+
+        const intlCountries = [
+            "Japan", "Italy", "New Zealand", "Iceland", "Costa Rica", "Spain", "France", "Thailand", "Peru", "Greece", 
+            "South Africa", "Australia", "Switzerland", "Morocco", "Portugal", "Vietnam", "Brazil", "Norway", "Ireland", "Mexico",
+            "South Korea", "Argentina", "Croatia", "Egypt", "Turkey", "Canada", "Scotland", "Indonesia", "Chile", "Sweden"
+        ];
+        
+        let currentMode = 'us';
+        let isSpinning = false; // Prevents clicking the button while an animation is running
+
+        // Function to toggle between US and International modes
+        function setMode(mode) {
+            if (isSpinning) return; // Don't allow mode switch while spinning
+            
+            currentMode = mode;
+            
+            // Update button styles
+            document.getElementById('btn-us').classList.remove('active');
+            document.getElementById('btn-intl').classList.remove('active');
+            document.getElementById('btn-' + mode).classList.add('active');
+            
+            // Reset the text
+            document.getElementById('destination-display').innerText = "Ready?";
+        }
+
+        // Function to run the generation logic and animation
+        function generateDestination() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            const display = document.getElementById('destination-display');
+            display.classList.add('spinning');
+            
+            // Determine which array to pull from
+            const list = currentMode === 'us' ? usStates : intlCountries;
+            
+            let count = 0;
+            const maxSpins = 20; // How many times it flashes before stopping
+            
+            // The interval creates the "Slot Machine" rapid flashing effect
+            const spinInterval = setInterval(() => {
+                // Pick a random destination for the animation frame
+                display.innerText = list[Math.floor(Math.random() * list.length)];
+                count++;
+                
+                // Stop the animation after maxSpins is reached
+                if (count >= maxSpins) {
+                    clearInterval(spinInterval);
+                    display.classList.remove('spinning');
+                    
+                    // Select and display the final choice
+                    const finalChoice = list[Math.floor(Math.random() * list.length)];
+                    display.innerHTML = `${finalChoice} 🎉`;
+                    
+                    isSpinning = false; // Re-enable the buttons
+                }
+            }, 60); // Speed of the text flash in milliseconds
+        }
+    </script>
+</body>
+</html>
